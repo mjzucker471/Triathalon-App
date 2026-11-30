@@ -55,7 +55,7 @@ small { font-size: 12.5px; }
 }
 
 /* ---------- generic ---------- */
-.page { padding: 20px 16px 110px; display: flex; flex-direction: column; gap: 16px; }
+.page { padding: 20px 16px 160px; display: flex; flex-direction: column; gap: 16px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 8px; }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
 .muted { color: var(--muted); }
@@ -344,4 +344,65 @@ textarea.field { resize: none; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 
-.toast { position: fixed; left: 16px; right: 16px; bottom: 92px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px 16px; font-weight: 600; font-size: 14px; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: up .25s ease; text-align: center; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: 146px; background: var(--ink); color: #fff; border-radius: 14px; padding: 13px 16px; font-weight: 600; font-size: 14px; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: up .25s ease; text-align: center; }
+
+/* ---------- coach ---------- */
+.coach-fab { position: absolute; right: 16px; bottom: 84px; z-index: 20; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 20px; border-radius: 999px; background: linear-gradient(135deg, #FF5A1F, #FF8A3D); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 10px 28px rgba(255, 90, 31, .45); }
+.coach-fab:active { transform: scale(.96); }
+.coach-avatar { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #FF5A1F, #FF8A3D); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+.coach-backdrop { position: absolute; inset: 0; z-index: 70; background: rgba(20,22,27,.4); display: flex; align-items: flex-end; animation: fade .2s; }
+.coach-panel { width: 100%; height: 92%; background: var(--bg); border-radius: 24px 24px 0 0; display: flex; flex-direction: column; animation: up .25s ease; }
+.coach-head { display: flex; align-items: center; gap: 12px; padding: 16px 12px 10px 16px; }
+.coach-head div { flex: 1; display: flex; flex-direction: column; }
+.coach-head small { color: var(--muted); }
+.coach-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0 16px 6px; background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); }
+.cw-day { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: var(--muted); }
+.cw-day i { width: 100%; height: 8px; border-radius: 99px; transition: background .3s; }
+.cw-day.today { color: var(--accent); }
+.cw-day.done i { opacity: .35; }
+.coach-msgs { flex: 1; overflow-y: auto; padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; }
+.coach-msg { max-width: 86%; display: flex; flex-direction: column; gap: 8px; }
+.coach-msg p { font-size: 15px; line-height: 1.45; padding: 10px 14px; border-radius: 18px; }
+.coach-msg.coach { align-self: flex-start; }
+.coach-msg.coach p { background: #fff; box-shadow: var(--shadow); border-bottom-left-radius: 6px; }
+.coach-msg.me { align-self: flex-end; }
+.coach-msg.me p { background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+.coach-changes { background: var(--ok-soft); border-radius: 14px; padding: 10px 12px; font-size: 13px; color: #14532D; display: flex; flex-direction: column; gap: 4px; }
+.coach-changes ul { margin: 0; padding-left: 18px; line-height: 1.5; }
+.cc-title { font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+.cc-undo { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--ink-2); padding: 4px 0; }
+.cc-undone { font-weight: 700; color: var(--muted); }
+.coach-msg.typing { flex-direction: row; gap: 4px; background: #fff; padding: 14px; border-radius: 18px; width: 64px; box-shadow: var(--shadow); }
+.coach-msg.typing span { width: 7px; height: 7px; border-radius: 99px; background: var(--muted); animation: blink 1s infinite; }
+.coach-msg.typing span:nth-child(2) { animation-delay: .15s; } .coach-msg.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.coach-suggest { display: flex; gap: 8px; overflow-x: auto; padding: 6px 16px; scrollbar-width: none; }
+.coach-suggest .chip { font-size: 13px; }
+.coach-input { display: flex; gap: 8px; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); }
+.coach-cta { flex-direction: row; align-items: center; gap: 12px; text-align: left; }
+.coach-cta span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.coach-cta small { color: var(--muted); line-height: 1.35; }
+.workout-detail { font-size: 14px; color: var(--ink-2); background: #F5F3EF; border-radius: 12px; padding: 10px 12px; line-height: 1.4; }
+.ok-ic { color: var(--ok); margin-left: 6px; vertical-align: -2px; }
+.week li { cursor: pointer; }
+.week li.done .wt { color: var(--muted); }
+
+/* ---------- schedule ---------- */
+.schedule { display: flex; flex-direction: column; gap: 12px; }
+.sched-summary { background: #fff; border-radius: 16px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.sched-summary p { font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.sched-summary .stat-row b { font-size: 22px; }
+.sched-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sched-days li { background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); cursor: pointer; }
+.sched-days li.today { outline: 2px solid var(--accent); }
+.sched-days li.done { opacity: .7; }
+.sd-row { display: flex; align-items: center; gap: 10px; }
+.sd-date { width: 34px; display: flex; flex-direction: column; align-items: center; }
+.sd-date b { font-size: 12px; color: var(--muted); }
+.sd-date small { font-size: 16px; font-weight: 800; }
+.sd-row i { width: 5px; height: 32px; border-radius: 99px; }
+.sd-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sd-main b { font-size: 14.5px; }
+.sd-main small { color: var(--muted); text-transform: none; }
+.sd-detail { margin: 8px 0 2px 49px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+.demo-link { color: #C9CCD3; align-self: center; }

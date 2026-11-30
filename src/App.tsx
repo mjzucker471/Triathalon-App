@@ -7,6 +7,7 @@ import Today, { type Tab } from './Today'
 import Community from './Community'
 import Feed from './Feed'
 import { Avatar } from './ui'
+import { CoachButton, CoachPanel } from './Coach'
 import { ME_ID } from './data'
 
 function Me() {
@@ -62,6 +63,7 @@ function Shell() {
   const { state } = useStore()
   const [tab, setTab] = useState<Tab>('today')
   const [openGroup, setOpenGroup] = useState<string | undefined>()
+  const [coachOpen, setCoachOpen] = useState(false)
   const go = (t: Tab, groupId?: string) => { setTab(t); setOpenGroup(groupId); document.querySelector('.screen')?.scrollTo(0, 0) }
 
   return (
@@ -69,7 +71,7 @@ function Shell() {
       <div className="screen">
         {!state.onboarded ? <Onboarding /> : (
           <>
-            {tab === 'today' && <Today go={go} />}
+            {tab === 'today' && <Today go={go} openCoach={() => setCoachOpen(true)} />}
             {tab === 'community' && <Community openGroupId={openGroup} clearOpen={() => setOpenGroup(undefined)} />}
             {tab === 'feed' && <Feed />}
             {tab === 'me' && <Me />}
@@ -77,6 +79,8 @@ function Shell() {
         )}
         {state.toast && <div className="toast">{state.toast}</div>}
       </div>
+      {state.onboarded && !coachOpen && <CoachButton onOpen={() => setCoachOpen(true)} />}
+      <CoachPanel open={coachOpen} onClose={() => setCoachOpen(false)} />
       {state.onboarded && (
         <nav className="tabbar">
           {([['today', 'Today', Home], ['community', 'Community', Users], ['feed', 'Feed', Newspaper], ['me', 'Me', User]] as const).map(([id, label, Icon]) => (

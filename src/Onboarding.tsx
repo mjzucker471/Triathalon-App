@@ -90,6 +90,7 @@ export default function Onboarding() {
             <div><Sparkles size={18} /> Pick events worth training for</div>
           </div>
           <button className="btn primary big" onClick={next}>Get started</button>
+          <button className="btn link demo-link" onClick={() => dispatch({ type: 'finishOnboarding', profile: { name: 'Max', focus: ['tri', 'run'], level: 'some', goal: 'event', eventId: 'nyc-tri', days: 5, units: 'mi', neighborhood: 'Williamsburg', connected: ['garmin', 'strava'], joinedGroups: ['hudson-703', 'bridge-runners'] } })}>Skip to a demo profile</button>
           <p className="fine">Takes about a minute. No race date required.</p>
         </div>
       </div>

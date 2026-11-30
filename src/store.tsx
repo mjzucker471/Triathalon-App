@@ -1,5 +1,15 @@
 import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import { chats as seedChats, ME_ID, seedPosts, type ChatMessage, type FunnelStepId, type Post, type Sport } from './data'
+import { buildPlan, todayIndex, type PlanWeek } from './plan'
+
+export interface CoachMsg {
+  id: string
+  from: 'coach' | 'me'
+  text: string
+  changes?: string[]
+  undo?: PlanWeek[] // plan before this change
+  undone?: boolean
+}
 
 export interface Profile {
   name: string
@@ -23,6 +33,8 @@ export interface State {
   checkins: string[] // session ids
   posts: Post[]
   chats: Record<string, ChatMessage[]>
+  plan: PlanWeek[]
+  coach: CoachMsg[]
   toast: string | null
 }
 
@@ -40,6 +52,8 @@ const initial: State = {
   checkins: [],
   posts: seedPosts,
   chats: seedChats,
+  plan: [],
+  coach: [],
   toast: null,
 }
 
@@ -55,6 +69,9 @@ type Action =
   | { type: 'comment'; postId: string; text: string }
   | { type: 'chat'; groupId: string; text: string }
   | { type: 'toast'; text: string | null }
+  | { type: 'setPlan'; plan: PlanWeek[] }
+  | { type: 'coachMsg'; msg: CoachMsg }
+  | { type: 'undoCoach'; id: string }
   | { type: 'reset' }
 
 function addStep(funnel: FunnelStepId[], step: FunnelStepId) {
@@ -69,7 +86,7 @@ function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'finishOnboarding': {
       const funnel = a.profile.connected.length ? addStep(s.funnel, 'connect') : s.funnel
-      return { ...s, onboarded: true, profile: a.profile, funnel }
+      return { ...s, onboarded: true, profile: a.profile, funnel, plan: buildPlan(a.profile), coach: [] }
     }
     case 'updateProfile': {
       const profile = { ...s.profile, ...a.patch }
@@ -80,7 +97,8 @@ function reducer(s: State, a: Action): State {
       const n = s.workoutsDone + 1
       let funnel = addStep(s.funnel, 'workout1')
       if (n >= 2) funnel = addStep(funnel, 'workout2')
-      return { ...s, workoutsDone: n, funnel, toast: n === 1 ? 'First workout logged. Nice start! 🎉' : 'Workout logged 💪' }
+      const plan = s.plan.map((w, wi) => wi !== 0 ? w : { ...w, days: w.days.map((d, di) => (di === todayIndex() ? { ...d, done: true } : d)) })
+      return { ...s, plan, workoutsDone: n, funnel, toast: n === 1 ? 'First workout logged. Nice start! 🎉' : 'Workout logged 💪' }
     }
     case 'toggleRsvp': {
       const has = s.rsvps.includes(a.sessionId)
@@ -130,17 +148,30 @@ function reducer(s: State, a: Action): State {
       }
     case 'toast':
       return { ...s, toast: a.text }
+    case 'setPlan':
+      return { ...s, plan: a.plan }
+    case 'coachMsg':
+      return { ...s, coach: [...s.coach, a.msg] }
+    case 'undoCoach': {
+      const m = s.coach.find((c) => c.id === a.id)
+      if (!m?.undo) return s
+      return { ...s, plan: m.undo, coach: s.coach.map((c) => (c.id === a.id ? { ...c, undone: true } : c)), toast: 'Change undone' }
+    }
     case 'reset':
       return initial
   }
 }
 
-const KEY = 'brick-prototype-v1'
+const KEY = 'brick-prototype-v2'
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...initial, ...JSON.parse(raw), toast: null }
+    if (raw) {
+      const st: State = { ...initial, ...JSON.parse(raw), toast: null }
+      if (st.onboarded && !st.plan.length) st.plan = buildPlan(st.profile)
+      return st
+    }
   } catch {
     /* storage unavailable; fall back to demo state */
   }
