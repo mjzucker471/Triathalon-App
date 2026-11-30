@@ -6,22 +6,18 @@ import { Avatar, nameOf, Sheet, SportChip, sportMeta, timeAgo } from './ui'
 
 type Filter = 'friends' | 'clubs' | 'city'
 
-export default function Feed() {
+export default function Feed({ embedded = false }: { embedded?: boolean }) {
   const { state } = useStore()
   const [filter, setFilter] = useState<Filter>('friends')
   const [composing, setComposing] = useState(false)
   const posts = state.posts.filter((p) => p.from === ME_ID || filter === 'city' || (filter === 'friends' ? p.audience === 'friends' || p.audience === 'clubs' : !!p.groupId))
 
-  return (
-    <div className="page">
-      <header className="page-head">
-        <div><p className="eyebrow">Social</p><h1>Feed</h1></div>
-        <button className="btn primary small" onClick={() => setComposing(true)}><PenSquare size={16} /> Post</button>
-      </header>
-      <div className="segmented">
-        <button className={filter === 'friends' ? 'on' : ''} onClick={() => setFilter('friends')}>Friends</button>
-        <button className={filter === 'clubs' ? 'on' : ''} onClick={() => setFilter('clubs')}>My clubs</button>
-        <button className={filter === 'city' ? 'on' : ''} onClick={() => setFilter('city')}>All NYC</button>
+  const body = (
+    <>
+      <div className={embedded ? 'chips' : 'segmented'}>
+        {([['friends', 'Friends'], ['clubs', 'My clubs'], ['city', 'All NYC']] as [Filter, string][]).map(([id, l]) => (
+          <button key={id} className={`${embedded ? 'chip' : ''} ${filter === id ? 'on' : ''}`} onClick={() => setFilter(id)}>{l}</button>
+        ))}
       </div>
 
       <button className="composer-teaser" onClick={() => setComposing(true)}>
@@ -34,6 +30,16 @@ export default function Feed() {
       <Sheet open={composing} onClose={() => setComposing(false)} title="New post">
         <Composer onDone={() => setComposing(false)} />
       </Sheet>
+    </>
+  )
+  if (embedded) return body
+  return (
+    <div className="page">
+      <header className="page-head">
+        <div><p className="eyebrow">Social</p><h1>Feed</h1></div>
+        <button className="btn primary small" onClick={() => setComposing(true)}><PenSquare size={16} /> Post</button>
+      </header>
+      {body}
     </div>
   )
 }

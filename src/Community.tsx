@@ -3,8 +3,9 @@ import { CalendarCheck, Check, ChevronRight, MapPin, MessageCircle, Send, Trophy
 import { events, groups, members, ME_ID, spots, type Group, type RaceEvent, type Session } from './data'
 import { useStore } from './store'
 import { Avatar, AvatarStack, firstName, LiveDot, Sheet, SportChip, sportMeta } from './ui'
+import Feed from './Feed'
 
-type Seg = 'live' | 'groups' | 'events' | 'spots'
+export type Seg = 'feed' | 'live' | 'groups' | 'events' | 'spots'
 
 function status(s: Session) {
   if (s.startsInMin < 0 && s.startsInMin > -s.durationMin) return { label: 'LIVE', cls: 'live', checkable: true }
@@ -12,8 +13,9 @@ function status(s: Session) {
   return { label: `${s.day} ${s.time}`, cls: 'later', checkable: false }
 }
 
-export default function Community({ openGroupId, clearOpen }: { openGroupId?: string; clearOpen: () => void }) {
-  const [seg, setSeg] = useState<Seg>('live')
+export default function Community({ openGroupId, clearOpen, initialSeg = 'feed' }: { openGroupId?: string; clearOpen: () => void; initialSeg?: Seg }) {
+  const [seg, setSeg] = useState<Seg>(initialSeg)
+  useEffect(() => { setSeg(initialSeg) }, [initialSeg])
   const [groupId, setGroupId] = useState<string | null>(openGroupId ?? null)
   const [eventId, setEventId] = useState<string | null>(null)
 
@@ -32,11 +34,12 @@ export default function Community({ openGroupId, clearOpen }: { openGroupId?: st
       </header>
 
       <div className="segmented">
-        {([['live', 'Live now'], ['groups', 'Clubs & crews'], ['events', 'Events'], ['spots', 'Spots']] as [Seg, string][]).map(([id, label]) => (
+        {([['feed', 'Feed'], ['live', 'Live'], ['groups', 'Clubs'], ['events', 'Events'], ['spots', 'Spots']] as [Seg, string][]).map(([id, label]) => (
           <button key={id} className={seg === id ? 'on' : ''} onClick={() => setSeg(id)}>{id === 'live' && <LiveDot />}{label}</button>
         ))}
       </div>
 
+      {seg === 'feed' && <Feed embedded />}
       {seg === 'live' && <LiveNow openGroup={setGroupId} />}
       {seg === 'groups' && <GroupList openGroup={setGroupId} />}
       {seg === 'events' && <EventList openEvent={setEventId} />}

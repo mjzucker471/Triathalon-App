@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import { chats as seedChats, ME_ID, seedPosts, type ChatMessage, type FunnelStepId, type Post, type Sport } from './data'
 import { buildPlan, todayIndex, type PlanWeek } from './plan'
+import { seedListings, type Listing } from './shopData'
+
+export interface BagItem { key: string; kind: 'product' | 'listing'; id: string; size?: string; qty: number }
 
 export interface CoachMsg {
   id: string
@@ -35,6 +38,9 @@ export interface State {
   chats: Record<string, ChatMessage[]>
   plan: PlanWeek[]
   coach: CoachMsg[]
+  bag: BagItem[]
+  listings: Listing[]
+  orders: number
   toast: string | null
 }
 
@@ -54,6 +60,9 @@ const initial: State = {
   chats: seedChats,
   plan: [],
   coach: [],
+  bag: [],
+  listings: seedListings,
+  orders: 0,
   toast: null,
 }
 
@@ -72,6 +81,10 @@ type Action =
   | { type: 'setPlan'; plan: PlanWeek[] }
   | { type: 'coachMsg'; msg: CoachMsg }
   | { type: 'undoCoach'; id: string }
+  | { type: 'addToBag'; item: Omit<BagItem, 'qty' | 'key'> }
+  | { type: 'bagQty'; key: string; delta: number }
+  | { type: 'checkout' }
+  | { type: 'listItem'; listing: Listing }
   | { type: 'reset' }
 
 function addStep(funnel: FunnelStepId[], step: FunnelStepId) {
@@ -148,6 +161,21 @@ function reducer(s: State, a: Action): State {
       }
     case 'toast':
       return { ...s, toast: a.text }
+    case 'addToBag': {
+      const key = `${a.item.kind}:${a.item.id}:${a.item.size ?? ''}`
+      const ex = s.bag.find((b) => b.key === key)
+      if (ex && a.item.kind === 'listing') return { ...s, toast: 'Already in your bag' }
+      const bag = ex ? s.bag.map((b) => (b.key === key ? { ...b, qty: b.qty + 1 } : b)) : [...s.bag, { ...a.item, key, qty: 1 }]
+      return { ...s, bag, toast: 'Added to your bag' }
+    }
+    case 'bagQty':
+      return { ...s, bag: s.bag.map((b) => (b.key === a.key ? { ...b, qty: b.qty + a.delta } : b)).filter((b) => b.qty > 0) }
+    case 'checkout': {
+      const sold = new Set(s.bag.filter((b) => b.kind === 'listing').map((b) => b.id))
+      return { ...s, bag: [], orders: s.orders + 1, listings: s.listings.filter((l) => !sold.has(l.id)), toast: 'Order placed (demo). Nothing was charged.' }
+    }
+    case 'listItem':
+      return { ...s, listings: [a.listing, ...s.listings], toast: 'Your listing is live' }
     case 'setPlan':
       return { ...s, plan: a.plan }
     case 'coachMsg':
@@ -170,6 +198,7 @@ function load(): State {
     if (raw) {
       const st: State = { ...initial, ...JSON.parse(raw), toast: null }
       if (st.onboarded && !st.plan.length) st.plan = buildPlan(st.profile)
+      if (!st.listings) st.listings = seedListings
       return st
     }
   } catch {

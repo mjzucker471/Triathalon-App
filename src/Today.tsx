@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, Check, ChevronRight, Play, Sparkles, Trophy, Users } from 'lucide-react'
-import { events, funnelSteps, groups } from './data'
+import { CalendarDays, Check, ChevronRight, Flame, Play, Sparkles, Trophy, Users, Watch } from 'lucide-react'
+import { events, funnelSteps, groups, wearables } from './data'
 import { fmtDist, useStore } from './store'
-import { todayIndex } from './plan'
-import { AvatarStack, LiveDot, Sheet, SportChip, sportMeta } from './ui'
+import { todayIndex, weekLoad } from './plan'
+import { AvatarStack, LiveDot, SportChip, sportMeta } from './ui'
+import type { Seg } from './Community'
 import Schedule from './Schedule'
 
-export type Tab = 'today' | 'community' | 'feed' | 'me'
+export type Tab = 'training' | 'community' | 'shop' | 'me'
+type View = 'today' | 'plan' | 'progress'
 
-export default function Today({ go, openCoach }: { go: (t: Tab, groupId?: string) => void; openCoach: () => void }) {
+export default function Training({ go, openCoach }: { go: (t: Tab, groupId?: string, seg?: Seg) => void; openCoach: () => void }) {
+  const [view, setView] = useState<View>('today')
   const { state, dispatch } = useStore()
   const { profile, funnel } = state
   const week = state.plan[0]?.days ?? []
@@ -16,7 +19,6 @@ export default function Today({ go, openCoach }: { go: (t: Tab, groupId?: string
   const today = week[todayIdx]
   const nextUp = week.slice(todayIdx + 1).find((d) => d.sport)
   const [running, setRunning] = useState(false)
-  const [schedOpen, setSchedOpen] = useState(false)
   const [secs, setSecs] = useState(0)
   const event = events.find((e) => e.id === profile.eventId)
   const done = funnel.length
@@ -30,7 +32,7 @@ export default function Today({ go, openCoach }: { go: (t: Tab, groupId?: string
 
   const actionFor = (id: string) => {
     if (id === 'connect') return () => go('me')
-    if (id === 'share' || id === 'comment') return () => go('feed')
+    if (id === 'share' || id === 'comment') return () => go('community', undefined, 'feed')
     return () => document.getElementById('todays-workout')?.scrollIntoView({ behavior: 'smooth' })
   }
 
@@ -39,9 +41,18 @@ export default function Today({ go, openCoach }: { go: (t: Tab, groupId?: string
       <header className="page-head">
         <div>
           <p className="eyebrow">{new Date().toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}</p>
-          <h1>Hey {profile.name || 'there'} 👋</h1>
+          <h1>Training</h1>
         </div>
       </header>
+      <div className="segmented">
+        <button className={view === 'today' ? 'on' : ''} onClick={() => setView('today')}>Today</button>
+        <button className={view === 'plan' ? 'on' : ''} onClick={() => setView('plan')}>Plan</button>
+        <button className={view === 'progress' ? 'on' : ''} onClick={() => setView('progress')}>Progress</button>
+      </div>
+
+      {view === 'plan' && <Schedule />}
+      {view === 'progress' && <Progress />}
+      {view === 'today' && <>
 
       {done < funnelSteps.length ? (
         <section className="card funnel">
@@ -106,11 +117,11 @@ export default function Today({ go, openCoach }: { go: (t: Tab, groupId?: string
       <section>
         <div className="section-head">
           <h3><LiveDot /> Happening near you</h3>
-          <button className="btn link" onClick={() => go('community')}>See all <ChevronRight size={14} /></button>
+          <button className="btn link" onClick={() => go('community', undefined, 'live')}>See all <ChevronRight size={14} /></button>
         </div>
         <div className="h-scroll">
           {live.map(({ g, s }) => (
-            <button key={s.id} className="live-card" onClick={() => go('community', g.id)}>
+            <button key={s.id} className="live-card" onClick={() => go('community', g.id, 'live')}>
               <span className={`badge ${s.startsInMin < 0 ? 'live' : 'soon'}`}>{s.startsInMin < 0 ? 'LIVE' : `in ${s.startsInMin} min`}</span>
               <b>{s.title}</b>
               <small>{g.name}</small>
@@ -138,10 +149,10 @@ export default function Today({ go, openCoach }: { go: (t: Tab, groupId?: string
       </button>
 
       <section className="card">
-        <div className="section-head"><h3>This week</h3><button className="btn link" onClick={() => setSchedOpen(true)}><CalendarDays size={14} /> Full schedule</button></div>
+        <div className="section-head"><h3>This week</h3><button className="btn link" onClick={() => setView('plan')}><CalendarDays size={14} /> Full plan</button></div>
         <ul className="week">
           {week.map((d, i) => (
-            <li key={d.id} className={`${i === todayIdx ? 'today' : ''} ${d.done ? 'done' : ''}`} onClick={() => setSchedOpen(true)}>
+            <li key={d.id} className={`${i === todayIdx ? 'today' : ''} ${d.done ? 'done' : ''}`} onClick={() => setView('plan')}>
               <span className="wd">{d.day}</span>
               <i style={{ background: d.sport ? sportMeta[d.sport].color : 'var(--line)' }} />
               <span className="wt">{d.title}{d.done && <Check size={13} className="ok-ic" />}{d.withGroup && <small><Users size={11} /> {d.withGroup}</small>}</span>
@@ -151,9 +162,49 @@ export default function Today({ go, openCoach }: { go: (t: Tab, groupId?: string
         </ul>
       </section>
 
-      <Sheet open={schedOpen} onClose={() => setSchedOpen(false)} title="Your training plan">
-        <Schedule />
-      </Sheet>
+      </>}
     </div>
+  )
+}
+
+function Progress() {
+  const { state } = useStore()
+  const { profile, plan } = state
+  const week = plan[0]
+  const planned = week ? week.days.filter((d) => d.sport).length : 0
+  const doneN = week ? week.days.filter((d) => d.done).length : 0
+  const event = events.find((e) => e.id === profile.eventId)
+  const load = week ? weekLoad(week) : { mi: 0, min: 0, sessions: 0 }
+  const bySport = (['swim', 'bike', 'run', 'tri', 'strength'] as const).map((sp) => ({ sp, n: week ? week.days.filter((d) => d.sport === sp).length : 0 })).filter((x) => x.n)
+  return (
+    <>
+      <section className="card">
+        <div className="section-head"><h3>This week</h3><span className="muted small">{doneN} of {planned} done</span></div>
+        <div className="progress big"><div style={{ width: `${planned ? (doneN / planned) * 100 : 0}%` }} /></div>
+        <div className="stat-row">
+          <div><b>{state.workoutsDone}</b><small>workouts logged</small></div>
+          <div><b>{state.checkins.length}</b><small>group check-ins</small></div>
+          <div><b><Flame size={18} color="var(--accent)" /> {Math.min(state.workoutsDone, 7)}</b><small>day streak</small></div>
+        </div>
+      </section>
+      <section className="card">
+        <h3>Training mix this week</h3>
+        <div className="mix">{bySport.map(({ sp, n }) => <div key={sp} style={{ flex: n, background: sportMeta[sp].color }} title={sportMeta[sp].label} />)}</div>
+        <div className="row gap8 wrap">{bySport.map(({ sp, n }) => <span key={sp} className="tag">{sportMeta[sp].label} × {n}</span>)}</div>
+        <p className="muted small">{fmtDist(load.mi, profile.units)} plus {load.min} min of swim, brick and strength sessions</p>
+      </section>
+      {event && (
+        <section className="card event-count">
+          <div><span className="eyebrow">Race countdown</span><h3>{event.name}</h3><p className="muted">{event.date}</p></div>
+          <div className="weeks"><b>{event.weeksOut}</b><small>weeks</small></div>
+        </section>
+      )}
+      <section className="card">
+        <h3>Synced from</h3>
+        <div className="row gap8 wrap">
+          {profile.connected.length ? profile.connected.map((id) => <span key={id} className="tag"><Watch size={12} /> {wearables.find((w) => w.id === id)?.name}</span>) : <span className="muted small">No devices yet. Connect one under Me.</span>}
+        </div>
+      </section>
+    </>
   )
 }

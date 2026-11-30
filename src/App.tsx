@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Check, Home, Newspaper, RotateCcw, User, Users, Watch } from 'lucide-react'
+import { Activity, Check, RotateCcw, ShoppingBag, User, Users, Watch } from 'lucide-react'
 import { events, groups, wearables } from './data'
 import { StoreProvider, useStore } from './store'
 import Onboarding from './Onboarding'
-import Today, { type Tab } from './Today'
-import Community from './Community'
-import Feed from './Feed'
+import Training, { type Tab } from './Today'
+import Community, { type Seg } from './Community'
+import Shop from './Shop'
 import { Avatar } from './ui'
 import { CoachButton, CoachPanel } from './Coach'
 import { ME_ID } from './data'
@@ -61,19 +61,20 @@ function Me() {
 
 function Shell() {
   const { state } = useStore()
-  const [tab, setTab] = useState<Tab>('today')
+  const [tab, setTab] = useState<Tab>('training')
+  const [seg, setSeg] = useState<Seg>('feed')
   const [openGroup, setOpenGroup] = useState<string | undefined>()
   const [coachOpen, setCoachOpen] = useState(false)
-  const go = (t: Tab, groupId?: string) => { setTab(t); setOpenGroup(groupId); document.querySelector('.screen')?.scrollTo(0, 0) }
+  const go = (t: Tab, groupId?: string, sg?: Seg) => { setTab(t); setOpenGroup(groupId); setSeg(sg ?? 'feed'); document.querySelector('.screen')?.scrollTo(0, 0) }
 
   return (
     <div className="device">
       <div className="screen">
         {!state.onboarded ? <Onboarding /> : (
           <>
-            {tab === 'today' && <Today go={go} openCoach={() => setCoachOpen(true)} />}
-            {tab === 'community' && <Community openGroupId={openGroup} clearOpen={() => setOpenGroup(undefined)} />}
-            {tab === 'feed' && <Feed />}
+            {tab === 'training' && <Training go={go} openCoach={() => setCoachOpen(true)} />}
+            {tab === 'community' && <Community openGroupId={openGroup} initialSeg={seg} clearOpen={() => setOpenGroup(undefined)} />}
+            {tab === 'shop' && <Shop />}
             {tab === 'me' && <Me />}
           </>
         )}
@@ -83,7 +84,7 @@ function Shell() {
       <CoachPanel open={coachOpen} onClose={() => setCoachOpen(false)} />
       {state.onboarded && (
         <nav className="tabbar">
-          {([['today', 'Today', Home], ['community', 'Community', Users], ['feed', 'Feed', Newspaper], ['me', 'Me', User]] as const).map(([id, label, Icon]) => (
+          {([['training', 'Training', Activity], ['community', 'Community', Users], ['shop', 'Shop', ShoppingBag], ['me', 'Me', User]] as const).map(([id, label, Icon]) => (
             <button key={id} className={tab === id ? 'on' : ''} onClick={() => go(id)}>
               <Icon size={22} strokeWidth={tab === id ? 2.5 : 2} />
               <span>{label}</span>
