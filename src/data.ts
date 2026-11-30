@@ -1,4 +1,4 @@
-// Sample data for the Brick prototype. Everything here is fictional demo content set in NYC.
+// Sample data for the Tandem prototype. Everything here is fictional demo content set in NYC.
 
 export type Sport = 'swim' | 'bike' | 'run' | 'tri' | 'strength'
 

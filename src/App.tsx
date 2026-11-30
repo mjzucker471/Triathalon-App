@@ -54,7 +54,7 @@ function Me() {
         <ul className="plain">{profile.joinedGroups.map((id) => <li key={id}>{groups.find((g) => g.id === id)?.name}</li>)}</ul>
       </section>
       <button className="btn ghost full" onClick={() => dispatch({ type: 'reset' })}><RotateCcw size={16} /> Restart the demo from onboarding</button>
-      <p className="fine">Brick prototype · sample data only</p>
+      <p className="fine">Tandem prototype · sample data only</p>
     </div>
   )
 }

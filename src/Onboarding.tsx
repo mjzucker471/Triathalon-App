@@ -81,7 +81,7 @@ export default function Onboarding() {
           <div className="stripe swim" /><div className="stripe bike" /><div className="stripe run" />
         </div>
         <div className="welcome-copy">
-          <div className="logo">brick<span>.</span></div>
+          <div className="logo">tandem<span>.</span></div>
           <h1>Train with people you actually know.</h1>
           <p>Run clubs, tri crews and local races in NYC, all in one place. Show up live, cheer each other on and get to the start line together.</p>
           <div className="how">

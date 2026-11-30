@@ -1,4 +1,4 @@
-# Brick: triathlon community app prototype
+# Tandem: triathlon community app prototype
 
 A clickable, mobile-first prototype for a triathlon and endurance community app set in NYC.
 All data is sample data; anything you post, join or check in to is saved in your browser only.
